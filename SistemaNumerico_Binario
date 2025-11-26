@@ -1,0 +1,113 @@
+def Binario_Decimal(binario):
+    "Convierte un número binario (str) a su equivalente decimal (int)."
+    return int(binario, 2)
+
+def Decimal_Binario(decimal):
+    "Convierte un número decimal (int) a su equivalente binario (str)."
+    return bin(decimal)[2:]
+
+def Suma_Binaria(binario1, binario2):
+    "Suma dos números binarios convirtiendo a decimal y regresando a binario."
+    try:
+        decimal1 = Binario_Decimal(binario1)
+        decimal2 = Binario_Decimal(binario2)
+        suma_dec = decimal1 + decimal2
+        return Decimal_Binario(suma_dec)
+    except ValueError:
+        return "Error: Binario inválido."
+
+def Obtener_Complemento(binario, bits=8):
+    "Calcula el Complemento a Dos de un número binario."
+    binario = binario.zfill(bits)
+
+    # Complemento a uno
+    complemento_uno = ''.join(['1' if b == '0' else '0' for b in binario])
+
+    # Complemento a dos
+    decimal_c1 = Binario_Decimal(complemento_uno)
+    decimal_c2 = decimal_c1 + 1
+
+    complemento_dos = Decimal_Binario(decimal_c2).zfill(bits)
+    return complemento_dos[-bits:]
+
+def Resta_Binaria(minuendo, sustraendo, bits=8):
+    "Resta dos binarios usando complemento a dos."
+    try:
+        m = minuendo.zfill(bits)
+        s = sustraendo.zfill(bits)
+
+        complemento = Obtener_Complemento(s, bits)
+
+        dec_m = Binario_Decimal(m)
+        dec_c2 = Binario_Decimal(complemento)
+        suma = dec_m + dec_c2
+
+        resultado = Decimal_Binario(suma)
+        resultado = resultado[-bits:]
+
+        return resultado.lstrip("0") or "0"
+    except ValueError:
+        return "Error: Binario inválido."
+
+def pedir_binario(texto):
+    "Pide un número binario válido."
+    while True:
+        num = input(texto).strip()
+        if all(c in "01" for c in num) and num != "":
+            return num
+        else:
+            print("Error: Solo se permiten dígitos 0 y 1.")
+
+def main():
+    print("----------------------------------------------")
+    print("     SOFTWARE DE OPERACIONES BINARIAS")
+    print("----------------------------------------------")
+
+    numero1 = pedir_binario("Ingresa el PRIMER número binario: ")
+    numero2 = pedir_binario("Ingresa el SEGUNDO número binario: ")
+
+    while True:
+        print("\n----- MENÚ DE OPCIONES -----")
+        print("1. Convertir binario → decimal y decimal → binario")
+        print("2. Sumar binarios")
+        print("3. Restar binarios (Complemento a Dos)")
+        print("4. Salir")
+        print("----------------------------------------------")
+
+        opcion = input("Selecciona una opción: ")
+
+        if opcion == "1":
+            print("\n--- CONVERSIONES ---")
+            print("\n--- NUMERO 1 ---")
+            dec1 = Binario_Decimal(numero1)
+            print(f"{numero1} (bin)  →  {dec1} (dec)")
+            print(f"{dec1} (dec)  →  {Decimal_Binario(dec1)} (bin)")
+            print("\n--- NUMERO 2 ---")
+            dec2 = Binario_Decimal(numero2)
+            print(f"{numero2} (bin)  →  {dec2} (dec)")
+            print(f"{dec2} (dec)  →  {Decimal_Binario(dec2)} (bin)")
+
+        elif opcion == "2":
+            print("\n--- SUMA BINARIA ---")
+            suma = Suma_Binaria(numero1, numero2)
+            print(f"{numero1} + {numero2} = {suma}")
+            print(f"Verificación decimal: {Binario_Decimal(numero1)} + {Binario_Decimal(numero2)} = {Binario_Decimal(suma)}")
+
+        elif opcion == "3":
+            print("\n--- RESTA BINARIA (C2) ---")
+            bits = 8
+            a = numero1.zfill(bits)
+            b = numero2.zfill(bits)
+            resta = Resta_Binaria(a, b, bits)
+            print(f"{a} - {b} = {resta}")
+            print(f"Verificación decimal: {Binario_Decimal(numero1)} - {Binario_Decimal(numero2)} = {Binario_Decimal(resta)}")
+
+        elif opcion == "4":
+            print("Saliendo del programa...")
+            break
+
+        else:
+            print("Opción inválida. Intenta otra vez.")
+
+if __name__ == "__main__":
+    main()
